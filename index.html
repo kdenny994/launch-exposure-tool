@@ -107,6 +107,7 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
   <details open><summary>Launch and light</summary>
     <div class="row"><label for="veh">Vehicle</label><select id="veh"><option value="sls">SLS · LC-39B</option><option value="f9">Falcon 9 · SLC-40</option><option value="f9a">Falcon 9 · LC-39A</option></select></div>
     <div class="row f9only"><label for="payload">Payload</label><select id="payload"><option value="fairing">Fairing</option><option value="dragon">Dragon</option></select></div>
+    <div class="row f9only"><label for="rec">Booster landing</label><select id="rec"><option value="ship">Droneship</option><option value="rtls">Back at the Cape (boostback)</option><option value="none">Expended</option></select></div>
     <div class="row"><label for="date">Liftoff date</label><input id="date" type="date"></div>
     <div class="row"><label for="time">Liftoff time</label><div class="row2"><input id="time" type="time"><select id="tz"><option value="ET">Kennedy local</option><option value="UTC">UTC</option></select></div></div>
     <div class="row"><label for="tod">Time of day</label><div id="todWrap"><div id="todBand" aria-hidden="true" title="Sky through the day: night, twilight, golden hour, day"></div><input id="tod" type="range" min="0" max="1439" step="1" aria-label="Liftoff time of day (drag)"><div id="todLab"><span>00</span><b id="todVal"></b><span>24</span></div></div></div>
@@ -126,6 +127,7 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
   <details open><summary>Camera position</summary>
     <div class="row"><label for="camName">Name</label><input id="camName" type="text"></div>
     <div class="row"><label for="dist">Distance</label><div class="row2"><input id="dist" type="number" min="0.0019" max="30" step="any" title="Horizontal distance, 10 ft to 30 mi, from the vehicle centre line or from the rocket's skin (choose below)"><select id="distU" aria-label="Distance unit"><option value="mi">mi from pad</option><option value="ft">ft from pad</option></select></div></div>
+    <div class="row"><label for="camLat">Latitude, longitude</label><div class="row2"><input id="camLat" type="text" inputmode="decimal" spellcheck="false" title="Decimal degrees, north positive (for example 28.518600). You can paste 'lat, lon' here."><input id="camLon" type="text" inputmode="decimal" spellcheck="false" title="Decimal degrees, east positive (for example -80.577200)"></div></div>
     <div class="row"><label for="distFrom">Measured from</label><select id="distFrom"><option value="centre">Rocket centre line</option><option value="skin">Rocket skin (closest surface)</option></select></div>
     <div class="btns" id="camQuick"><button data-c="deck" title="On the Mobile Launcher deck, 10 ft from the booster skin on the west side (clear of the tail service masts), 1 m lens height, 14 mm lens">ML deck 10 ft</button><button data-c="remote" title="100 ft from the vehicle on a 46 ft mast, level with the launcher deck, 14 mm lens">Pad remote 100 ft</button><button data-c="fence">Pad perimeter 1,300 ft</button><button data-c="press" title="LC-39 Press Site, 28.5825° N, 80.6451° W: 3.41 mi from the pad at bearing 205.6°">Press Site 3.4 mi</button><button data-c="tracker" hidden title="Your SLC-40 RED tracking position: 2.21 mi at bearing 300.97°, KOMODO-X 4K window, 3100 mm, f/10, camera on its side (nose to the left)">RED tracker 2.21 mi</button></div>
     <div class="row"><label for="bear">Bearing from pad</label><input id="bear" type="number" min="0" max="359.9" step="1"></div>
@@ -139,7 +141,7 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
     <div class="row"><label for="fixAz">Fixed az / el</label><div class="row2"><input id="fixAz" type="number" step="0.1"><input id="fixEl" type="number" step="0.1"></div></div>
     <div class="btns"><button id="aimNow">Aim at vehicle now</button></div>
     <div class="btns" id="mapZoom"><button data-z="auto">Map: auto</button><button data-z="area">30 mi area</button><button data-z="pad">Pad close-up</button></div>
-    <canvas id="map" width="440" height="440" tabindex="0" title="Click to place the camera. Arrow keys nudge it 0.5 ft north, south, east or west (Shift: 5 ft); Page Up / Page Down raise or lower the lens 0.5 ft."></canvas>
+    <canvas id="map" width="440" height="440" tabindex="0" title="Click to place the camera. Scroll to zoom, drag to pan. Arrow keys nudge it 0.5 ft north, south, east or west (Shift: 5 ft); Page Up / Page Down raise or lower the lens 0.5 ft."></canvas>
     <div class="note" id="mapInfo"></div>
   </details>
   <details><summary>Flight path from this camera</summary>
@@ -155,7 +157,7 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
   </details>
 
   <details open><summary>Exposure</summary>
-    <div class="btns" style="margin-top:2px"><button id="fitPlume" class="primary" title="Manual exposure that puts the brightest part of the booster plume just under raw clipping (0.3 stop margin) at the current time, keeping as much exposure on the vehicle as possible">Expose for the plume</button><button id="refRed" title="Artemis II, 1 Apr 2026 18:35 EDT: RED V-RAPTOR 8K at 150 fps, f/10, 1/8000, ISO 800, Log3G10, 2.75 mi NNW at 28.6637° N, 80.6389° W (the trajectory CSV's observer), about 735 mm, camera on its side">Load your RED day reference</button><button id="refStreak">Load night streak setup</button><button id="refB4" hidden title="Bandwagon-4, 2 Nov 2025 01:09:59 EDT from SLC-40: your RED KOMODO-X tracking clip, 4K window, 3100 mm, f/10, ISO 12800, 120 fps, Log3G10. Shutter is not recorded (it varied); 270 deg (1/160 s) is the setting the model needs to match the liftoff frame.">Load Bandwagon-4 night reference</button></div>
+    <div class="btns" style="margin-top:2px"><button id="fitPlume" class="primary" title="Manual exposure that puts the brightest part of the booster plume just under raw clipping (0.3 stop margin) at the current time, keeping as much exposure on the vehicle as possible">Expose for the plume</button><button id="refRed" title="Artemis II, 1 Apr 2026 18:35 EDT: RED V-RAPTOR 8K at 150 fps, f/10, 1/8000, ISO 800, Log3G10, 2.75 mi NNW at 28.6637° N, 80.6389° W (the trajectory CSV's observer), about 735 mm, camera on its side">Load your RED day reference</button><button id="refStreak">Load night streak setup</button><button id="refB4" hidden title="Bandwagon-4, 2 Nov 2025 01:09:59 EDT from SLC-40: your RED KOMODO-X tracking clip, 4K window, 3100 mm, f/10, ISO 12800, 120 fps, Log3G10. Shutter is not recorded (it varied); 270 deg (1/160 s) is the setting the model needs to match the liftoff frame.">Load Bandwagon-4 night reference</button><button id="refJF" hidden title="CRS-35, 13 Oct 2026, liftoff 06:33 EDT from SLC-40: your Z6III frame DSC_1347, 20 mm f/1.8 1 s ISO 800, about 3 mi south of the pad, camera upright in portrait. The frame shows the second stage at about T+5:44 (see notes).">Load CRS-35 jellyfish reference</button></div>
     <div class="row"><label for="mode">Mode</label><select id="mode">
       <option value="M">Manual</option><option value="A">Aperture priority</option><option value="S">Shutter priority</option><option value="ISO">Auto ISO (f and shutter fixed)</option></select></div>
     <div class="row"><label for="N">Aperture</label><select id="N"></select></div>
@@ -167,7 +169,7 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
     <div class="row"><label for="wb">White balance</label><div class="row2"><input id="wb" type="number" min="2000" max="12000" step="100"><select id="wbp"><option value="">Preset…</option><option value="3200">Tungsten 3200 K</option><option value="4300">Fluorescent 4300 K</option><option value="5600">Daylight 5600 K</option><option value="6500">Cloudy 6500 K</option></select></div></div>
     <div class="row"><label for="meter">Metering</label><select id="meter">
       <option value="avg">Average (log mean)</option><option value="center">Centre-weighted</option><option value="spot">Spot, frame centre</option><option value="target">Spot on tracked point</option><option value="roi">Rectangle ROI, frame centre</option><option value="hl">Highlight protect</option></select></div>
-    <div class="row" id="roiRow" hidden><label for="roiW">ROI width × height</label><div class="row2"><input id="roiW" type="number" min="0.1" max="10" step="0.1" aria-label="ROI width, degrees" title="Width of the metering rectangle, 0.1–10°"><input id="roiH" type="number" min="0.1" max="10" step="0.1" aria-label="ROI height, degrees" title="Height of the metering rectangle, 0.1–10°"></div></div>
+    <div class="row" id="roiRow" hidden><label for="roiW">ROI width × height</label><div class="row2"><input id="roiW" type="number" min="0.1" max="50" step="0.1" aria-label="ROI width, degrees" title="Width of the metering rectangle, 0.1–50°"><input id="roiH" type="number" min="0.1" max="50" step="0.1" aria-label="ROI height, degrees" title="Height of the metering rectangle, 0.1–50°"></div></div>
     <div class="row"><label for="ec">Exp. compensation</label><div class="row2"><input id="ec" type="number" min="-6" max="6" step="0.3333"><span class="sub">EV</span></div></div>
     <div class="row"><label for="aesp">AE response</label><select id="aesp"><option value="camera">Camera-like (smoothed)</option><option value="instant">Instant</option></select></div>
     <div class="chk"><input id="lock" type="checkbox"><label for="lock">AE lock (hold current settings)</label></div>
@@ -205,6 +207,7 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
     <div class="note">Light on the vehicle comes from the sun, the sky, the pad searchlights (about 700 lux on the stack, from your Z 6 night raws), and from each booster's own flame beside its casing. Light reflected from the launcher, the pad, the vegetation and the exhaust cloud is added as a single bounce. The launcher blocks flame in the exhaust hole except through the opening.</div>
     <div class="note f9only">Falcon 9: the Merlin plume is calibrated to your CRS-25 raws from 2,519 ft (f/29 1/4000 ISO 100, unclipped). The bright core measures 4–6 million cd/m², with peaks of 7.4 million, from about 2 m to 16 m below the engines, then about 2 million out to 28 m. DSC_0622 (SLC-40 from about 4.5 mi, f/10 1/8000 ISO 125) has a quarter of the plume at clip after haze. DSC_0023 (CRS-28 from the press site, at f/5.9) is consistent: sunlit steam 26,000 cd/m², hazy sky 15,500. The flame light on the rocket's side is fitted to DSC_0020 (T+6): about 250–300 cd/m², 20–55 m above the engines. CRS-25 and CRS-28 flew from LC-39A; the plume carries over to SLC-40. The rocket is built from published dimensions, and the pads are stand-ins with estimated tower positions, heights and trench direction. The ascent is simulated and fitted to your Crew-2 streak (DSC_2832), with the Crew-2 event times (MECO T+156 s, SECO T+527 s). Pad floodlights are off, because there is no data for them.</div>
     <div class="note">Long exposures (2 s and longer) are built from many renders through the shutter, with the camera held where it pointed when the shutter opened. A streak's brightness depends on aperture, ISO and focal length, not on the shutter time, which sets only the sky and foreground. The Falcon 9 streak matches your Crew-2 frame (DSC_2832) within about 30% where it is unclipped: the flame fades with the air density above about 50 km, and after sunset the exhaust above Earth's shadow lights up blue. The SLS streak above about 60 km is not yet checked against a photo.</div>
+    <div class="note">Twilight "jellyfish": above about 40 km the exhaust spreads into clouds tens to hundreds of km wide; when they are in sunlight but the ground is dark they glow. Each second of burn adds a cloud carrying the burn's water mass; it drifts, slowly falls and grows, and is lit by sunlight that has grazed past Earth (reddened near the shadow edge). Brightness is fitted to your CRS-35 frame DSC_1347 (within about half a stop) and reads about 1 stop brighter than your Crew-2 trail in DSC_2832. SLS uses the same physics for its hydrogen core stage (96% water against 30% for kerosene, faster exhaust), which is an estimate, not a measurement. The first stage's boostback and entry burns are included when it lands at the Cape.</div>
     <div class="note">Shadows: the rocket and the Mobile Launcher cast shadows from the sun (or the moon at night) and from each pad searchlight, onto themselves, each other, the pad and the smoke (shadow maps, softened over a few centimetres). In flame light, the launcher's shadow comes from a cube map at the brightest part of the flame, and the core and boosters block each other's flames by direct ray tests. Reflected light is not shadowed.</div>
     <div class="note">Known limits: at sunset the shaded side of the stack reads about 1 stop dark against DSC_6034. The Z6III values come from its embedded JPEG (±0.5 stop). Night haze strongly sets how bright the vehicle looks from far away: your Artemis I frames from 11 mi fit a visibility of about 60–90 km. Searchlight glow in the haze and lamp glare are not modelled. Models: NASA SLS STL and NASA Mobile Launcher.</div>
   </details>
@@ -357,7 +360,7 @@ function sunAtJS(L,h){const dip=Math.sqrt(2*Math.max(h,0)/RE)*R2D;const e=L.sunE
 
 function lightState(date){
   const s=sunPos(date,PAD.lat,PAD.lon), m=moonPos(date,PAD.lat,PAD.lon);
-  const L={sunEl:s.el,sunAz:s.az,sunDir:dirFrom(s.az,s.el),moon:m,moonDir:dirFrom(m.az,m.el)};
+  const L={sunEl:s.el,sunGeo:s.geo,sunAz:s.az,sunDir:dirFrom(s.az,s.el),moon:m,moonDir:dirFrom(m.az,m.el)};
   const D=skyIllum(s.el); L.D=D;
   const dn=sunAtJS(L,0); L.EdnRGB=dn; L.Edn=lum(dn);
   const sunCol=L.Edn>0?dn.map(v=>v/L.Edn):[1,0.6,0.3]; L.sunCol=sunCol;
@@ -597,6 +600,7 @@ const DEFAULTS={
   sensor:Object.assign({preset:'z6iii'},SENSORS.z6iii),
   img:{hist:'code',disp:'709',zeb:true,zebl:98,mblur:true,glare:true,noise:true,diff:true,qual:'1'},
   T:6};
+DEFAULTS.rec='ship';
 if(F9){const pr=VMODE.pad==='slc40'?{dist:4.362,bear:289.1}:{dist:3.050,bear:234.5};   // LC-39 Press Site from the active pad
   Object.assign(DEFAULTS,{date:'2026-09-13',time:'14:51',azi:90,trAz:VMODE.pad==='slc40'?90:0,T:8});
   DEFAULTS.cam=Object.assign({},DEFAULTS.cam,{name:'KSC Press Site'},pr);
@@ -895,7 +899,36 @@ function mlPlanImage(){if(MLPLAN.img)return MLPLAN.img;const R=1320,cv=document.
     g.beginPath();for(let k=0;k<3;k++){const [x,z]=mlXZ(t.a[k],t.b[k]),q=P(x,z);k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);}g.closePath();g.fill();g.stroke();}
   return MLPLAN.img=cv;}
 function mapXZ(e){const r=$('map').getBoundingClientRect(),u=(e.clientX-r.left)/r.width*2-1,v=(e.clientY-r.top)/r.height*2-1;
-  if(mapMode()==='ml')return [MLPLAN.c.x+u*MLPLAN.half,MLPLAN.c.z+v*MLPLAN.half];const half=mapHalf();return [u*half,v*half];}
+  if(mapMode()==='ml')return [MLPLAN.c.x+u*MLPLAN.half,MLPLAN.c.z+v*MLPLAN.half];const V=mapView();return [V.cx+u*V.half,V.cz+v*V.half];}
+// the map's current window: centre (x,z, metres from the pad) and half-width
+let MAPV={cx:0,cz:0,half:3000};
+function mapView(){if(mapZoom==='free')return MAPV;const m=mapMode();return {cx:0,cz:0,half:m==='near'?Math.max(400,Math.min(1600,S.cam.dist*MI*2.2)):52000};}
+/* ---------- satellite imagery: USDA/USGS The National Map orthoimagery (public domain), Web Mercator tiles fetched live ---------- */
+const SAT={url:(z,y,x)=>`https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/${z}/${y}/${x}`,cache:new Map(),ok:0,bad:0,on:true};
+function satTile(z,x,y){const k=z+'/'+x+'/'+y;let t=SAT.cache.get(k);if(t)return t;
+  const img=new Image();t={img,st:'load'};SAT.cache.set(k,t);
+  img.onload=()=>{t.st='ok';SAT.ok++;drawMap2();};img.onerror=()=>{t.st='err';SAT.bad++;drawMap2();};img.src=SAT.url(z,y,x);
+  if(SAT.cache.size>600){for(const [kk,v] of SAT.cache){if(v.st!=='load'){SAT.cache.delete(kk);if(SAT.cache.size<450)break;}}}
+  return t;}
+const lon2tx=(lon,z)=>(lon+180)/360*2**z, lat2ty=(lat,z)=>{const r=lat*D2R;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z;};
+const tx2lon=(x,z)=>x/2**z*360-180, ty2lat=(y,z)=>Math.atan(Math.sinh(Math.PI*(1-2*y/2**z)))*R2D;
+// draw imagery for map window V onto a canvas of s px; returns true if any imagery was drawn
+function drawSat(g,s,V){if(!SAT.on||(SAT.ok===0&&SAT.bad>=6))return false;
+  const mpp=2*V.half/s,lat0=PAD.lat;let z=Math.ceil(Math.log2(156543.03*Math.cos(lat0*D2R)/mpp));z=clamp(z,3,18);
+  const [la0,lo0]=xz2ll(V.cx-V.half,V.cz-V.half),[la1,lo1]=xz2ll(V.cx+V.half,V.cz+V.half);   // NW and SE corners
+  const P=(lat,lon)=>{const [x,zz]=ll2xz(lat,lon);return [((x-V.cx)/V.half+1)/2*s,((zz-V.cz)/V.half+1)/2*s];};
+  const x0=Math.floor(lon2tx(lo0,z)),x1=Math.floor(lon2tx(lo1,z)),y0=Math.floor(lat2ty(la0,z)),y1=Math.floor(lat2ty(la1,z));let drew=false;
+  if((x1-x0+1)*(y1-y0+1)>64)return false;
+  for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){
+    // the tile itself, or the nearest loaded ancestor's matching quarter
+    let zz=z,ax=tx,ay=ty,sub=1,ox=0,oy=0,t=null;
+    for(let up=0;up<=4&&zz>=3;up++){const c=satTile(zz,ax,ay);if(c.st==='ok'){t=c;break;}if(c.st==='load'&&up===0){}
+      ox+=(ax%2)*sub;oy+=(ay%2)*sub;sub*=2;ax=Math.floor(ax/2);ay=Math.floor(ay/2);zz--;}
+    if(!t)continue;
+    const [a,b]=P(ty2lat(ty,z),tx2lon(tx,z)),[c2,d]=P(ty2lat(ty+1,z),tx2lon(tx+1,z));
+    const sw=256/sub*(sub>1?1:1),sx=(sub>1?ox:0)*256/sub,sy=(sub>1?oy:0)*256/sub;
+    g.drawImage(t.img,sx,sy,256/sub,256/sub,a,b,c2-a+0.5,d-b+0.5);drew=true;}
+  return drew;}
 // place the camera at world (x,z); on the launcher the lens sits its chosen height above whatever surface is there
 function placeCamAt(x,z,fromML){const d=Math.hypot(x,z)/MI;S.cam.from='centre';S.cam.dist=+clamp(d,MIN_FT/5280,30).toFixed(7);if(d<1)S.cam.distU='ft';
   S.cam.bear=+(((Math.atan2(x,-z)*R2D)+360)%360).toFixed(6);
@@ -1106,7 +1139,7 @@ function buildPuffsF9(rnd){const az=(S.trAz||0)*D2R,ux=Math.sin(az),uz=-Math.cos
   for(let t=TRS;t<8;t+=0.15){const a=rnd()*Math.PI*2,r=10+rnd()*8,sp=5+rnd()*8;
     PUFFS.push({tb:t,p:[Math.cos(a)*r,g+0.5+rnd(),Math.sin(a)*r],v:[Math.cos(a)*sp,0.3+rnd()*0.5,Math.sin(a)*sp],k:0.3,r0:3,rg:3,o:0.5,life:200,buoy:0.3+rnd()*0.5,warm:1});}
   let lastP=null;for(let t=6;t<F9MECO;t+=0.02){const v=vehStateRaw(t);const h=v.h;const rb=3+h/600;
-    const p=v.tail;if(lastP&&Math.hypot(p[0]-lastP[0],p[1]-lastP[1],p[2]-lastP[2])<0.55*rb)continue;lastP=p;if(PUFFS.length>5800)break;
+    if(h>50e3)break;const p=v.tail;if(lastP&&Math.hypot(p[0]-lastP[0],p[1]-lastP[1],p[2]-lastP[2])<0.55*rb)continue;lastP=p;if(PUFFS.length>5800)break;
     const o=h<12000?0.45:h<35000?0.45-0.3*(h-12000)/23000:0.15;
     PUFFS.push({tb:t+0.6,p:[p[0],p[1],p[2]],v:[0,0,0],k:0,r0:rb,rg:1.2+h/4000,o,life:900,buoy:0.3,warm:0});}}
 function vehStateRaw(t){const v=vehState(t);const P=plumeState(t,v.h);const len=P.srb.on?P.srb.len*0.55:20;const tail=v.pos.clone().addScaledVector(v.A,-len);return {h:v.h,tail:[tail.x,tail.y,tail.z]};}
@@ -1144,7 +1177,7 @@ let smokeBack,smokeFront;
 function windAt(h){const s=S.windSpd*(1+Math.min(Math.max(h,0)/2500,5)),a=(S.windFrom+180)*D2R;return [Math.sin(a)*s,-Math.cos(a)*s];}
 const _tmp=[];
 function updateSmoke(t,camPos,plumeDist){
-  _tmp.length=0;
+  updateJelly(t);_tmp.length=0;
   for(let i=0;i<PUFFS.length;i++){const P=PUFFS[i];const age=t-P.tb;if(age<=0)continue;
     const o=P.o*Math.exp(-age/P.life)*(1-Math.exp(-age*3));if(o<0.01)continue;
     const e=P.k>0?(1-Math.exp(-P.k*age))/P.k:age;
@@ -1159,6 +1192,110 @@ function updateSmoke(t,camPos,plumeDist){
   for(const q of _tmp){const front=q[0]<plumeDist-q[4]*0.5;const C=front?fC:bC,Dd=front?fD:bD;const k=front?nf++:nb++;
     C[k*3]=q[1];C[k*3+1]=q[2];C[k*3+2]=q[3];Dd[k*4]=q[4];Dd[k*4+1]=q[5];Dd[k*4+2]=q[6];Dd[k*4+3]=q[7];}
   for(const [m,n] of [[smokeBack,nb],[smokeFront,nf]]){m.geometry.instanceCount=n;m.geometry.attributes.aC.needsUpdate=true;m.geometry.attributes.aD.needsUpdate=true;}}
+
+/* ============================== twilight "jellyfish" (sunlit high-altitude exhaust) ============================== */
+// Above ~40 km the exhaust no longer stays a narrow trail: in the thin air it spreads at up to about a kilometre per second into
+// clouds tens to hundreds of km across. When the ground is in darkness but those clouds are still in sunlight, the ice and soot in
+// them scatter sunlight and glow (the "jellyfish"). Model: every second of burn above 30 km releases a cloud carrying the burn's
+// water (ice-forming) mass. It leaves with the vehicle's velocity minus the exhaust velocity, slows in air (stopping time grows
+// with altitude), falls under gravity and grows. Its glow is optically thin: intensity = JF.K · mass · sunlight reaching it,
+// spread as a Gaussian of radius sigma. Sunlight reaching it is found from the local Sun elevation and the grazing ray's
+// lowest altitude, with Rayleigh/haze reddening along that ray (so low clouds near the shadow edge turn pink, as in DSC_1347).
+// Calibration: K, expansion speed and drag fitted to your CRS-35 frame DSC_1347 (Z6III, 20 mm f/1.8 1 s ISO 800, about 3 mi south
+// of SLC-40), checked against the blue trail in DSC_2832. Kerosene exhaust: water 30% of the mass (plus soot, folded into K).
+// Hydrogen (RS-25): water 96%; the same K per kg of water is used (ice scatters similarly; no soot) - an assumption, see notes.
+const JF={K:0,VEXP:0,H1:0,H2:0,TAU0:2,HT0:60e3,HD:7e3,CF:1,GS:1,G:0.6,xKero:0.30,xHydro:0.96,hMin:30e3,dt:1,life:1800,key:'',list:[],n:0,mesh:null};
+Object.assign(JF,{K:0.6,VEXP:150,H1:60e3,H2:200e3,HT0:70e3,CF:0.5,GS:0.2});
+// one emission per second of burn: [t0, positions every 4 s of age (x,y,z), sigma every 4 s, mass, kind]
+function buildJelly(){JF.list=[];const C=new THREE.Vector3(0,-RE,0),step=4,N=Math.ceil(JF.life/step)+1;
+  const tEnd=F9?F9SECO:SLSMECO;
+  for(let t0=60;t0<tEnd;t0+=JF.dt){const v=vehState(t0);if(v.h<JF.hMin)continue;const P=plumeState(t0,v.h);
+    let mdot=0,ce=3000,x=JF.xKero;
+    if(F9){if(t0<F9MECO){mdot=8.227e6/(311*9.80665)*(t0>53&&t0<80?0.9348:1)*(t0<20?1:0.9356);ce=3050;}else if(t0>=F9SES&&t0<F9SECO){mdot=0.981e6/(348*9.80665);ce=3410;}}
+    else{if(t0<SLSMECO){mdot=4*514;ce=4430;x=JF.xHydro;}}
+    if(!(mdot>0))continue;
+    const vel=v.vel.clone(),sp=vel.length(),dir=sp>1?vel.clone().divideScalar(sp):v.A.clone();
+    jfEmit(t0,v.pos,vel,dir,mdot,ce,x,step,N);}
+  if(F9)for(const b of boosterBurns())jfEmit(b.t,b.pos,b.vel,b.dir,b.mdot,3050,JF.xKero,step,N);
+  JF.key=S.azi+'|'+S.traj+'|'+S.rec;}
+// one cloud from a burn second: position, vehicle velocity, thrust direction (unit), mass flow, exhaust speed
+function jfEmit(t0,pos,vel,dir,mdot,ce,x,step,N){const C=new THREE.Vector3(0,-RE,0);const h0=pos.clone().sub(C).length()-RE;if(h0<JF.hMin)return;
+  const m=mdot*x*JF.dt*smooth(JF.hMin,JF.hMin+25e3,h0);let p=pos.clone(),u=vel.clone().addScaledVector(dir,-ce*JF.CF),sig=50+0.02*h0;
+  const P=new Float32Array(N*3),sg=new Float32Array(N);
+  for(let k=0;k<N;k++){P[k*3]=p.x;P[k*3+1]=p.y;P[k*3+2]=p.z;sg[k]=sig;
+    for(let s=0;s<step;s++){const r=p.clone().sub(C),rl=r.length(),h=rl-RE,g=9.80665*(RE/rl)**2;const tau=JF.TAU0*Math.exp((h-JF.HT0)/JF.HD);
+      u.multiplyScalar(Math.exp(-1/Math.max(tau,0.05))).addScaledVector(r,-g*JF.GS/rl);p.add(u);sig+=JF.VEXP*(ce/3200)*smooth(JF.H1,JF.H2,h)+3;if(h<5000)u.set(0,0,0);}}
+  JF.list.push({t0,pos:P,sg,m,step,N,hydro:x>0.5});}
+// Falcon 9 first stage after MECO (simulated, in the trajectory plane): coast, then for a return to the launch site a boostback burn
+// on three engines (about 32 s from MECO+14 s, which turns the stage back toward the pad), and an entry burn (12 s from T+379, CRS-34
+// timeline, which flew the same LZ-40 profile as CRS-35). For a droneship landing there is no boostback and the entry burn (18 s)
+// starts as the stage falls through 60 km. Stage mass at MECO about 63 t (RTLS) or 45 t (droneship), 26 t dry; estimates.
+function boosterBurns(){if(!F9||S.rec==='none')return [];const out=[];const rtls=S.rec!=='ship',tc=rtls?137:F9MECO;const s0=traj(tc);let x=s0.x,h=s0.h,vx=s0.vx,vh=s0.vh,t=tc,dt=1;let m=rtls?63e3:45e3;const mdot=3*298,F=3*0.914e6,az=S.azi*D2R,a=new THREE.Vector3(Math.sin(az),0,-Math.cos(az)),up=new THREE.Vector3(0,1,0);
+  const P=(x,h)=>{const p=a.clone().multiplyScalar(x);p.y=DECK+h-x*x/(2*RE);return p;};let entry=false,entryT=0;
+  while(t<tc+480&&h>0){let tx=0,th=0,burn=false;
+    if(rtls&&t>=tc+14&&t<tc+46){tx=-1;th=0.15;burn=true;}
+    if(!entry&&vh<0&&h<65e3){entry=true;entryT=t;}
+    if(entry&&t<entryT+(rtls?12:18)){const v=Math.hypot(vx,vh);tx=-vx/v;th=-vh/v;burn=true;}
+    if(burn){const n=Math.hypot(tx,th);tx/=n;th/=n;const acc=F/m;vx+=tx*acc*dt;vh+=th*acc*dt;m-=mdot*dt;
+      const dir=a.clone().multiplyScalar(tx).add(up.clone().multiplyScalar(th)).normalize();
+      out.push({t,pos:P(x,h),vel:a.clone().multiplyScalar(vx).add(up.clone().multiplyScalar(vh)),dir,mdot});}
+    const rho=1.225*Math.exp(-h/8500),v=Math.hypot(vx,vh),D=0.5*rho*v*v*1.2*10.5/m;
+    vx-=D*vx/Math.max(v,1)*dt;vh-=(9.80665*(RE/(RE+h))**2-vx*vx/(RE+h))*dt+D*vh/Math.max(v,1)*dt;x+=vx*dt;h+=vh*dt;t+=dt;}
+  return out;}
+// sunlight (rgb, lux) reaching a point at altitude h, from the Sun's local elevation there and the grazing ray's lowest point
+function jfSun(p){const C=new THREE.Vector3(0,-RE,0),r=p.clone().sub(C),rl=r.length(),h=rl-RE;
+  const az=L.sunAz*D2R,ds=p.x*Math.sin(az)-p.z*Math.cos(az);const e=(L.sunGeo+ds/RE*R2D)*D2R;
+  let mAir,scr=1;if(e>=0){mAir=airmass(e*R2D)*Math.exp(-Math.max(h,0)/8400);}
+  else{const ht=rl*Math.cos(e)-RE;if(ht<12e3)return null;mAir=2*Math.sqrt(Math.PI*(RE+ht)/(2*8400))*Math.exp(-ht/8400);scr=smooth(12e3,18e3,ht);}
+  return SUN0.map((v,i)=>v*Math.exp(-TAU[i]*mAir)*scr);}
+// Henyey-Greenstein phase (g 0.6, an assumption for small ice and soot), relative to its value at 90 deg
+function jfPhase(cosT){const g=JF.G,f=x=>(1-g*g)/Math.pow(1+g*g-2*g*x,1.5);return f(cosT)/f(0);}
+const JF_VS=`#include <common>
+#include <logdepthbuf_pars_vertex>
+attribute vec3 aC; attribute vec4 aD; varying vec2 vQ; varying vec3 vW; varying vec3 vI; varying float vS;
+void main(){ vQ=position.xy*3.0; vS=aD.w; vI=aD.xyz;
+  vec3 R=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),U=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
+  vW=aC; vec4 mv=viewMatrix*vec4(aC,1.0); mv.xy+=position.xy*3.0*aD.w; gl_Position=projectionMatrix*mv;
+#include <logdepthbuf_vertex>
+}`;
+const JF_FS=`#include <common>
+#include <logdepthbuf_pars_fragment>
+${GL_COMMON}
+varying vec2 vQ; varying vec3 vW; varying vec3 vI; varying float vS;
+void main(){
+#include <logdepthbuf_fragment>
+  float q2=dot(vQ,vQ); if(q2>9.0) discard;
+  vec3 Lr=vI/(6.2831853*vS*vS)*exp(-0.5*q2);
+  Lr=aerial(Lr,vW)-aerial(vec3(0.0),vW);
+  gl_FragColor=vec4(Lr*uOutScale,1.0); }`;
+function makeJellyMesh(max){const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);
+  const aC=new THREE.InstancedBufferAttribute(new Float32Array(max*3),3),aD=new THREE.InstancedBufferAttribute(new Float32Array(max*4),4);
+  aC.setUsage(THREE.DynamicDrawUsage);aD.setUsage(THREE.DynamicDrawUsage);g.setAttribute('aC',aC);g.setAttribute('aD',aD);g.instanceCount=0;
+  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({vertexShader:JF_VS,fragmentShader:JF_FS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:Object.assign({},LU)}));
+  m.frustumCulled=false;m.renderOrder=0;scene.add(m);return m;}
+// the clouds' state at mission time t: [{p, sigma, I (rgb cd)}]
+function jellyState(t,cp){if(JF.key!==S.azi+'|'+S.traj+'|'+S.rec)buildJelly();const out=[];cp=cp||camPosition();
+  for(const e of JF.list){const age=t-e.t0;if(age<=0)continue;const f=age/e.step,k=Math.min(Math.floor(f),e.N-2),a=Math.min(f-k,1);
+    const P=new THREE.Vector3(e.pos[k*3]+(e.pos[k*3+3]-e.pos[k*3])*a,e.pos[k*3+1]+(e.pos[k*3+4]-e.pos[k*3+1])*a,e.pos[k*3+2]+(e.pos[k*3+5]-e.pos[k*3+2])*a);
+    const sig=e.sg[k]+(e.sg[k+1]-e.sg[k])*a;const E=jfSun(P);if(!E)continue;const fade=Math.exp(-age/JF.life)*smooth(0,3,age);
+    const ph=jfPhase(cp.clone().sub(P).normalize().dot(L.sunDir)*-1);   // scattering angle: Sun -> cloud -> camera
+    const I=E.map(x=>JF.K*e.m*x*fade*ph);if(I[1]<=0)continue;out.push({p:P,sig,I});}
+  return out;}
+function updateJelly(t){if(!JF.mesh)return;const st=jellyState(t,cam.position),n=Math.min(st.length,JF.max);const C=JF.mesh.geometry.attributes.aC.array,D=JF.mesh.geometry.attributes.aD.array;
+  // clouds beyond 400 km are drawn closer along their line of sight, scaled so their angular size and luminance are unchanged
+  // (the camera's far plane is 500 km)
+  const c=cam.position;for(let i=0;i<n;i++){const s=st[i];const d=s.p.distanceTo(c),k=d>4e5?4e5/d:1;
+    C[i*3]=c.x+(s.p.x-c.x)*k;C[i*3+1]=c.y+(s.p.y-c.y)*k;C[i*3+2]=c.z+(s.p.z-c.z)*k;D[i*4]=s.I[0]*k*k;D[i*4+1]=s.I[1]*k*k;D[i*4+2]=s.I[2]*k*k;D[i*4+3]=s.sig*k;}
+  JF.mesh.geometry.instanceCount=n;JF.mesh.geometry.attributes.aC.needsUpdate=true;JF.mesh.geometry.attributes.aD.needsUpdate=true;JF.last=st;}
+// brightest jellyfish luminance in the frame (rgb), checked at the centres of the 30 most concentrated clouds; null if under 1e-4
+function jellyPeak(cp){const st=JF.last||[];if(!st.length)return null;const c=st.map(s=>({s,k:s.I[1]/(s.sig*s.sig)})).sort((a,b)=>b.k-a.k).slice(0,30);let best=null;
+  for(const {s} of c){const q=s.p.clone().project(cam);if(q.z>1||Math.abs(q.x)>1||Math.abs(q.y)>1)continue;const d=s.p.clone().sub(cp).normalize();const Lr=jellyL(cp,d,st);if(!best||lum(Lr)>lum(best))best=Lr;}
+  return best&&lum(best)>1e-4?best:null;}
+// CPU twin: luminance (rgb, cd/m2) of the clouds along a viewing direction from c
+function jellyL(c,dir,st){st=st||JF.last||[];const out=[0,0,0];
+  for(const s of st){const v=s.p.clone().sub(c),along=v.dot(dir);if(along<=0)continue;const b2=v.lengthSq()-along*along;const q=Math.exp(-0.5*b2/(s.sig*s.sig));if(q<1e-6)continue;
+    const T=aerJS([1,1,1],s.p,c),T0=aerJS([0,0,0],s.p,c);for(let i=0;i<3;i++)out[i]+=s.I[i]/(2*Math.PI*s.sig*s.sig)*q*Math.max(T[i]-T0[i],0);}
+  return out;}
 
 /* ============================== render targets & post ============================== */
 let RT={},W=0,H=0;
@@ -1528,7 +1665,7 @@ function sunlitExhaust(t,v,P){if(!(P.srb.on||P.rs.on))return 0;
 // plume's far radius, from the measured width of the Crew-2 streak)
 function pointSource(t,v,P){let I=0,w=0;const rgb=[0,0,0];
   for(const k of ['srb','rs']){const p=P[k];if(!p.on||!(p.I>0))continue;I+=p.I;for(let i=0;i<3;i++)rgb[i]+=p.I*p.col[i];w=Math.max(w,0.9*p.r1);}
-  const Is=sunlitExhaust(t,v,P);if(Is>0){I+=Is;for(let i=0;i<3;i++)rgb[i]+=Is*SUNLIT.col[i];}
+  const Is=0;   // v39: sunlit exhaust is now the 3D jellyfish cloud, rendered in every exposure sample
   return {I,Is,rgb:I>0?rgb.map(x=>x/I):[0,0,0],w:Math.max(w,2)};}
 const SX={key:'',plan:null,i:0,wDone:0,hide:false};
 function isLong(){return shutterTime()>=LONGX;}
@@ -1779,6 +1916,7 @@ function luminanceItems(){
     items.push(it(F9?'Merlin plume, brightest':'Booster plume, brightest',aer((F9?P.srb.col2:P.srb.col).map(c=>c*P.srb.L*profS(P.srb,P.srb.s1)),pk),'#ffb347'));
     items.push(it('Plume at the nozzles',aer(P.srb.col.map(c=>c*P.srb.L*profS(P.srb,2)),v.pos),'#e8a060'));}
   if(P.rs.on)items.push(it(F9?'Second-stage plume':'RS-25 plume',aer(P.rs.col.map(c=>c*P.rs.L*0.8),v.pos),'#a7b8ff'));
+  {const jf=jellyPeak(cp);if(jf)items.push({name:'Jellyfish (sunlit exhaust), brightest',L:lum(jf),hot:hotOf(jf),c:'#a7b8ff'});}
   const R=vehRefPoints();
   items.push(it(F9?'First stage (white)':'Booster casing (white)',surf(R.side.p,R.side.n,srgb(214,214,210)),'#e8e8e8'));
   items.push(it(F9?'Interstage (black)':'Core stage foam',surf(R.core.p,R.core.n,F9?srgb(28,28,30):srgb(190,108,52)),F9?'#777':'#d07a3a'));
@@ -1916,7 +2054,7 @@ function drawSky(){const c=$('sky');if(!c||!PATH.p.length||!lastInfo)return;cons
     `Altitude ${(v.h/1000).toFixed(2)} km, downrange ${(v.down/1000).toFixed(2)} km, speed ${sp.toFixed(0)} m/s`,
     evt(maxQTime(),'Max-Q'),evt(TSEP,F9?'Stage sep':'Booster sep'),leave||'Blue box: the current frame'].filter(Boolean).join('\n');}
 // metering rectangle centred in the frame, in degrees across the shown picture; returned as half-extents in NDC (clipped to the frame)
-function roiDeg(){return [clamp(+S.exp.roiW||1,0.1,10),clamp(+S.exp.roiH||1,0.1,10)];}
+function roiDeg(){return [clamp(+S.exp.roiW||1,0.1,50),clamp(+S.exp.roiH||1,0.1,50)];}
 function roiNDC(){const [w,h]=roiDeg(),tv=Math.tan(cam.fov*D2R/2),th=tv*cam.aspect;return [Math.min(Math.tan(w*D2R/2)/th,1),Math.min(Math.tan(h*D2R/2)/tv,1)];}
 function drawROI(g,cw,ch,lw){const [hx,hy]=roiNDC(),[w,h]=roiDeg();const x0=cw/2-hx*cw/2,y0=ch/2-hy*ch/2;
   g.save();g.lineWidth=lw;g.strokeStyle='rgba(0,0,0,0.55)';g.strokeRect(x0-lw,y0-lw,hx*cw+2*lw,hy*ch+2*lw);g.strokeStyle='#eaa23c';g.strokeRect(x0,y0,hx*cw,hy*ch);
@@ -1968,8 +2106,8 @@ function fillSelect(id,list,fmt){$(id).innerHTML=list.map(v=>`<option value="${v
 function syncExposureUI(){$('N').value=String(S.exp.N);$('shut').value=S.exp.shut;$('iso').value=String(S.exp.iso);$('angle').value=S.exp.angle;}
 function syncUI(){
   if($('trAz'))$('trAz').value=S.trAz||0;
-  $('date').value=S.date;$('time').value=S.time;syncTod();$('tz').value=S.tz;$('vis').value=S.vis;$('flood').value=S.flood;$('windFrom').value=S.windFrom;$('windSpd').value=S.windSpd;$('azi').value=useCSV()?CSVTR.az.toFixed(1):S.azi;$('azi').disabled=useCSV();$('traj').value=S.traj||'csv';$('pathOn').checked=S.path!==false;
-  const c=S.cam;$('camName').value=c.name;$('distU').value=c.distU||'mi';$('dist').value=(c.distU==='ft')?Math.round(c.dist*52800)/10:+c.dist.toFixed(5);$('dist').step=(c.distU==='ft')?'0.5':'any';$('bear').value=+(+c.bear).toFixed(3);$('hgt').value=+(+c.hgt).toFixed(3);$('distFrom').value=c.from||'centre';$('hgt').value=c.hgt;$('aim').value=c.aim;$('portrait').checked=!!c.portrait;$('rotSide').value=String(c.rotSide||0);$('rotSide').disabled=!c.portrait;$('target').value=c.target;$('offY').value=c.offY;$('fixAz').value=c.fixAz;$('fixEl').value=c.fixEl;
+  $('date').value=S.date;$('time').value=S.time;syncTod();if(F9)$('rec').value=S.rec||'ship';$('tz').value=S.tz;$('vis').value=S.vis;$('flood').value=S.flood;$('windFrom').value=S.windFrom;$('windSpd').value=S.windSpd;$('azi').value=useCSV()?CSVTR.az.toFixed(1):S.azi;$('azi').disabled=useCSV();$('traj').value=S.traj||'csv';$('pathOn').checked=S.path!==false;
+  const c=S.cam;$('camName').value=c.name;{const cp=camPosition(),[la,lo]=xz2ll(cp.x,cp.z);if(document.activeElement!==$('camLat'))$('camLat').value=la.toFixed(6);if(document.activeElement!==$('camLon'))$('camLon').value=lo.toFixed(6);}$('distU').value=c.distU||'mi';$('dist').value=(c.distU==='ft')?Math.round(c.dist*52800)/10:+c.dist.toFixed(5);$('dist').step=(c.distU==='ft')?'0.5':'any';$('bear').value=+(+c.bear).toFixed(3);$('hgt').value=+(+c.hgt).toFixed(3);$('distFrom').value=c.from||'centre';$('hgt').value=c.hgt;$('aim').value=c.aim;$('portrait').checked=!!c.portrait;$('rotSide').value=String(c.rotSide||0);$('rotSide').disabled=!c.portrait;$('target').value=c.target;$('offY').value=c.offY;$('fixAz').value=c.fixAz;$('fixEl').value=c.fixEl;
   $('foc').value=S.lens.f;$('maxN').value=S.lens.maxN;$('trans').value=S.lens.trans;
   const e=S.exp;$('mode').value=e.mode;$('sunit').value=e.sunit;$('fps').value=e.fps;$('nd').value=String(e.nd);$('wb').value=e.wb;$('meter').value=e.meter;$('roiRow').hidden=e.meter!=='roi';{const [w,h]=roiDeg();$('roiW').value=w;$('roiH').value=h;}$('ec').value=e.ec;$('aesp').value=e.aesp;$('lock').checked=e.lock;syncExposureUI();
   const s=S.sensor;$('sensor').value=s.preset;$('sw').value=s.w;$('sh').value=s.h;$('pw').value=s.pw;$('ph').value=s.ph;$('biso').value=s.biso;$('dr').value=s.dr;$('hd').value=s.hd;$('fw').value=s.fw;$('meta').checked=s.meta;
@@ -2001,11 +2139,18 @@ function bind(){
     S.cam.surf=0;Object.assign(S.cam,{from:'centre',name:'RED reference 2.75 mi NNW',dist:2.752,distU:'mi',bear:336.5,hgt:2,portrait:true,rotSide:1,aim:'fixed',fixAz:156.5,fixEl:1.0,offY:0});
     S.lens.f=735;S.lens.trans=90;S.img.disp='log';S.img.hist='code';S.vis=40;S.T=7.26;S.traj='csv';S.path=true;S.date='2026-04-01';S.time='18:35';S.tz='ET';
     $('T').value=S.T;changed();};
+  $('refJF').onclick=()=>{S.cam.surf=0;
+    Object.assign(S.cam,{from:'centre',name:'CRS-35 jellyfish, 3 mi south',dist:3,distU:'mi',bear:180,hgt:2,aim:'fixed',fixAz:27.4,fixEl:31.5,offY:0,portrait:true,rotSide:0});
+    S.lens.f=20;S.lens.maxN=1.8;Object.assign(S.sensor,{preset:'z6iii'},SENSORS.z6iii);
+    Object.assign(S.exp,{mode:'M',N:1.8,sunit:'time',shut:'1',iso:800,nd:0,wb:4500,lock:false});
+    S.date='2026-10-13';S.time='06:33';S.tz='ET';S.azi=41.9;S.rec='rtls';S.vis=50;S.T=344;S.img.disp='709';
+    setStatus('CRS-35 jellyfish from about 3 mi south of SLC-40: Z6III, 20 mm f/1.8, 1 s, ISO 800, at T+5:44 (when the second stage sits where your DSC_1347 shows it).');
+    $('T').value=S.T;mapZoom='auto';changed();};
   $('refB4').onclick=()=>{S.cam.surf=0;
     Object.assign(S.cam,{from:'centre',name:'RED tracker 2.21 mi',dist:2.21,distU:'mi',bear:300.97,hgt:2,aim:'track',target:'fairing',offY:0,portrait:true,rotSide:-1});
     S.lens.f=3100;Object.assign(S.sensor,{preset:'komodo4k'},SENSORS.komodo4k);
     Object.assign(S.exp,{mode:'M',N:10,sunit:'angle',fps:120,angle:270,iso:12800,nd:0,wb:5600,lock:false});
-    S.date='2025-11-02';S.time='01:09';S.tz='ET';S.vis=70;S.flood='auto';S.T=2.5;S.img.disp='log';S.img.hist='code';
+    S.date='2025-11-02';S.time='01:09';S.tz='ET';S.vis=70;S.flood='auto';S.T=2.5;S.rec='rtls';S.img.disp='log';S.img.hist='code';
     setStatus('Bandwagon-4 at T+2.5 from 2.21 mi: KOMODO-X 4K, 3100 mm, f/10, ISO 12800, 120 fps, Log3G10. Shutter assumed 270 deg (not recorded); visibility 70 km fitted to the sky beside the fairing.');
     $('T').value=S.T;mapZoom='auto';changed();};
   $('refStreak').onclick=()=>{S.cam.surf=0;
@@ -2014,7 +2159,7 @@ function bind(){
       // is at bearing 289.0 from the pad at 17.11 mi); launch azimuth 41.9 from the streak's path.
       Object.assign(S.sensor,{preset:'d610'},SENSORS.d610);Object.assign(S.exp,{mode:'M',N:10,sunit:'time',shut:'270',iso:100,nd:0,wb:4500,lock:false});
       Object.assign(S.cam,{from:'centre',name:'Crew-2 streak site 17.11 mi',dist:17.11,distU:'mi',bear:289.0,hgt:2,portrait:false,rotSide:0,aim:'fixed',fixAz:108.9,fixEl:30.2,offY:0});
-      S.lens.f=14;S.lens.maxN=2.8;S.azi=41.9;S.date='2021-04-23';S.time='05:49';S.tz='ET';S.T=-3;S.vis=40;
+      S.lens.f=14;S.lens.maxN=2.8;S.azi=41.9;S.rec='ship';S.date='2021-04-23';S.time='05:49';S.tz='ET';S.T=-3;S.vis=40;
       setStatus('Crew-2 from 17.11 mi: f/10, 268 s, ISO 100 on a D610 at 14 mm, as in your DSC_2832. Building the exposure takes a few seconds.');}
     else{// Artemis from your Titusville site (11.08 mi at 266.52). Lens and settings here are a starting point only:
       // DSC_8718 came without its metadata, so the SLS streak brightness is not yet checked against a photo.
@@ -2034,14 +2179,14 @@ function bind(){
     else if(F9){Object.assign(S.cam,{from:'centre',name:'KSC Press Site',distU:'mi',hgt:2,aim:'track',target:'stack',offY:0},DEFAULTS.cam.dist?{dist:DEFAULTS.cam.dist,bear:DEFAULTS.cam.bear}:{});S.lens.f=600;}
     else {Object.assign(S.cam,{from:'centre',name:'KSC Press Site',dist:3.413,distU:'mi',bear:205.6,hgt:2,aim:'track',target:'stack',offY:0});S.lens.f=600;}
     mapZoom='auto';changed();});
-  $('veh').value=F9?(VMODE.pad==='lc39a'?'f9a':'f9'):'sls';$('payload').value=VMODE.payload;
+  $('veh').value=F9?(VMODE.pad==='lc39a'?'f9a':'f9'):'sls';$('payload').value=VMODE.payload;sel('rec',v=>S.rec=v);
   const goVeh=()=>{const v=$('veh').value,h=v==='sls'?'':'veh=f9&pad='+(v==='f9a'?'lc39a':'slc40')+'&payload='+$('payload').value;
     try{location.hash=h;location.reload();}catch(e){setStatus('Could not switch vehicle here: '+e.message);}};
   $('veh').onchange=goVeh;$('payload').onchange=goVeh;
   $('trAz').addEventListener('change',()=>{const v=parseFloat($('trAz').value);if(isFinite(v)){S.trAz=((v%360)+360)%360;rebuildPuffs();changed();}});
   if(F9){document.body.classList.add('f9');$('appTitle').textContent='Falcon 9 Launch Exposure Simulator';
     $('appSub').textContent=(VMODE.pad==='slc40'?'SLC-40':'LC-39A')+' · Falcon 9 with '+(VMODE.payload==='dragon'?'Dragon':'fairing')+' · camera exposure in day and night light';
-    for(const id of ['refRed'])$(id).hidden=true;if(VMODE.pad!=='lc39a')$('refStreak').hidden=true;if(VMODE.pad==='slc40'){document.querySelector('#camQuick [data-c="tracker"]').hidden=false;$('refB4').hidden=false;}else $('floodRow').hidden=true;document.querySelectorAll('#camQuick [data-c="deck"],#camQuick [data-c="remote"]').forEach(b=>b.hidden=true);
+    for(const id of ['refRed'])$(id).hidden=true;if(VMODE.pad!=='lc39a')$('refStreak').hidden=true;if(VMODE.pad==='slc40'){document.querySelector('#camQuick [data-c="tracker"]').hidden=false;$('refB4').hidden=false;$('refJF').hidden=false;}else $('floodRow').hidden=true;document.querySelectorAll('#camQuick [data-c="deck"],#camQuick [data-c="remote"]').forEach(b=>b.hidden=true);
     const fb=document.querySelector('#camQuick [data-c="fence"]');fb.textContent='Pad remote 2,519 ft';fb.title='Your CRS-25 remote position: 2,519 ft from the pad at bearing 102.57°, 300 mm';
     const pb=document.querySelector('#camQuick [data-c="press"]');pb.textContent='Press Site '+DEFAULTS.cam.dist.toFixed(1)+' mi';pb.title='LC-39 Press Site, 28.5825° N, 80.6451° W';
     $('target').innerHTML='<option value="stack">Whole stack</option><option value="engines">Engines</option><option value="inter">Interstage</option><option value="s2">Second stage</option><option value="fairing">'+(VMODE.payload==='dragon'?'Dragon':'Fairing')+'</option><option value="plume">Plume</option>';
@@ -2052,7 +2197,7 @@ function bind(){
   num('foc',v=>S.lens.f=Math.max(1,v));num('maxN',v=>{S.lens.maxN=clamp(v,0.95,16);if(S.exp.N<S.lens.maxN)S.exp.N=snap(APERTURES.filter(a=>a>=S.lens.maxN-1e-6),S.lens.maxN);});num('trans',v=>S.lens.trans=clamp(v,40,100));
   sel('mode',v=>{S.exp.mode=v;meterLog=null;});sel('N',v=>{S.exp.N=clamp(+v,S.lens.maxN,MAXN);});sel('sunit',v=>S.exp.sunit=v);sel('shut',v=>S.exp.shut=v);
   num('angle',v=>S.exp.angle=clamp(v,1,360));num('fps',v=>S.exp.fps=clamp(v,1,10000));sel('iso',v=>S.exp.iso=+v);sel('nd',v=>S.exp.nd=+v);
-  num('wb',v=>S.exp.wb=clamp(v,2000,12000));sel('wbp',v=>{if(v)S.exp.wb=+v;$('wbp').value='';});sel('meter',v=>S.exp.meter=v);num('roiW',v=>S.exp.roiW=Math.round(clamp(v,0.1,10)*100)/100);num('roiH',v=>S.exp.roiH=Math.round(clamp(v,0.1,10)*100)/100);num('ec',v=>S.exp.ec=clamp(v,-6,6));sel('aesp',v=>S.exp.aesp=v);chk('lock',v=>S.exp.lock=v);
+  num('wb',v=>S.exp.wb=clamp(v,2000,12000));sel('wbp',v=>{if(v)S.exp.wb=+v;$('wbp').value='';});sel('meter',v=>S.exp.meter=v);num('roiW',v=>S.exp.roiW=Math.round(clamp(v,0.1,50)*100)/100);num('roiH',v=>S.exp.roiH=Math.round(clamp(v,0.1,50)*100)/100);num('ec',v=>S.exp.ec=clamp(v,-6,6));sel('aesp',v=>S.exp.aesp=v);chk('lock',v=>S.exp.lock=v);
   sel('sensor',v=>{if(v!=='custom')Object.assign(S.sensor,SENSORS[v]);S.sensor.preset=v;if(S.sensor.meta&&S.exp.iso<S.sensor.biso/8)S.exp.iso=S.sensor.biso;});
   for(const [id,k] of [['sw','w'],['sh','h'],['pw','pw'],['ph','ph'],['biso','biso'],['dr','dr'],['fw','fw'],['hd','hd']])num(id,v=>{S.sensor[k]=v;S.sensor.preset='custom';});
   chk('meta',v=>{S.sensor.meta=v;S.sensor.preset='custom';});
@@ -2077,7 +2222,19 @@ function bind(){
     dirty=true;});
   gl.addEventListener('pointerup',()=>drag=null);gl.addEventListener('pointerleave',()=>{mouse=null;dirty=true;});
   gl.addEventListener('wheel',e=>{e.preventDefault();S.lens.f=Math.round(clamp(S.lens.f*(e.deltaY<0?1.1:1/1.1),5,20000));$('foc').value=S.lens.f;dirty=true;},{passive:false});
-  $('map').addEventListener('click',e=>{const ml=mapMode()==='ml';if(ml)mapZoom='pad';const [x,z]=mapXZ(e);placeCamAt(x,z,ml);$('map').focus();});
+  let mDrag=null;
+  $('map').addEventListener('mousedown',e=>{mDrag={x:e.clientX,y:e.clientY,moved:false,V:Object.assign({},mapView())};});
+  window.addEventListener('mousemove',e=>{if(!mDrag||mapMode()==='ml')return;const dx=e.clientX-mDrag.x,dy=e.clientY-mDrag.y;if(!mDrag.moved&&Math.hypot(dx,dy)<5)return;mDrag.moved=true;
+    const r=$('map').getBoundingClientRect(),k=2*mDrag.V.half/r.width;MAPV={cx:mDrag.V.cx-dx*k,cz:mDrag.V.cz-dy*k,half:mDrag.V.half};mapZoom='free';drawMap2();});
+  window.addEventListener('mouseup',()=>{setTimeout(()=>{mDrag=null;},0);});
+  $('map').addEventListener('wheel',e=>{if(mapMode()==='ml')return;e.preventDefault();const V=Object.assign({},mapView()),[x,z]=mapXZ(e),f=e.deltaY<0?1/1.4:1.4;
+    const h=clamp(V.half*f,60,60000);MAPV={cx:x+(V.cx-x)*h/V.half,cz:z+(V.cz-z)*h/V.half,half:h};mapZoom='free';drawMap2();},{passive:false});
+  $('map').addEventListener('click',e=>{if(mDrag&&mDrag.moved)return;const ml=mapMode()==='ml';if(ml)mapZoom='pad';const [x,z]=mapXZ(e);placeCamAt(x,z,ml);$('map').focus();});
+  const setLL=()=>{let a=$('camLat').value.trim(),b=$('camLon').value.trim();const m=a.match(/^(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)$/);if(m){a=m[1];b=m[2];}
+    const la=parseFloat(a),lo=parseFloat(b);if(!isFinite(la)||!isFinite(lo)||Math.abs(la-PAD.lat)>0.6||Math.abs(lo-PAD.lon)>0.6){setStatus('Enter latitude and longitude in decimal degrees within about 40 mi of the pad, for example 28.518600, -80.577200.');syncUI();return;}
+    const [x,z]=ll2xz(la,lo);placeCamAt(x,z,false);S.cam.name='Camera at '+la.toFixed(6)+', '+lo.toFixed(6);if(mapZoom==='free')MAPV={cx:x,cz:z,half:Math.min(MAPV.half,800)};
+    $('camLat').blur();$('camLon').blur();changed();};
+  $('camLat').addEventListener('change',setLL);$('camLon').addEventListener('change',setLL);
   $('map').addEventListener('mousemove',e=>{if(mapMode()!=='ml')return;const [x,z]=mapXZ(e);$('mapInfo').textContent='Pointer: '+mlInfo(x,z);});
   $('map').addEventListener('mouseleave',()=>drawMap2());
   // Arrow keys move the camera 0.5 ft north/south/east/west (Shift: 5 ft); Page Up / Page Down move the lens 0.5 ft up/down.
@@ -2170,12 +2327,15 @@ function drawMLPlan(c,g){const s=c.width,H=MLPLAN.half,P=(x,z)=>[((x-MLPLAN.c.x)
 function drawMap2(){const c=$('map'),g=c.getContext('2d');if(!mapCanvas)return;
   const mode=mapMode();document.querySelectorAll('#mapZoom [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===mapZoom));
   if(mode==='ml'){drawMLPlan(c,g);return;}$('mapInfo').textContent='';
-  const s=c.width,half=mode==='near'?Math.max(400,Math.min(1600,S.cam.dist*MI*2.2)):52000,near=half<52000;
-  const src=near?mapNear:mapCanvas,full=near?4000:60000;
-  const sx=(full-half)/(2*full)*src.width,sw=half/full*src.width;g.drawImage(src,sx,sx,sw,sw,0,0,s,s);
-  const P=(x,z)=>[(x/half+1)/2*s,(z/half+1)/2*s];g.strokeStyle='rgba(255,255,255,0.35)';g.lineWidth=1;g.fillStyle='rgba(255,255,255,0.75)';g.font='15px "IBM Plex Mono",monospace';
+  const s=c.width,V=mapView(),half=V.half,near=half<8000;
+  const inNear=Math.abs(V.cx)+half<=4000&&Math.abs(V.cz)+half<=4000,src=inNear?mapNear:mapCanvas,full=inNear?4000:60000;
+  g.fillStyle='rgb(84,92,60)';g.fillRect(0,0,s,s);
+  g.drawImage(src,(V.cx-half+full)/(2*full)*src.width,(V.cz-half+full)/(2*full)*src.height,half/full*src.width,half/full*src.height,0,0,s,s);
+  const sat=drawSat(g,s,V);
+  const P=(x,z)=>[((x-V.cx)/half+1)/2*s,((z-V.cz)/half+1)/2*s];g.strokeStyle='rgba(255,255,255,0.35)';g.lineWidth=1;g.fillStyle='rgba(255,255,255,0.75)';g.font='15px "IBM Plex Mono",monospace';
+  const [px0,pz0]=P(0,0);
   const rings=near?[[100*FT,'100 ft'],[500*FT,'500 ft'],[1000*FT,'1,000 ft'],[2000*FT,'2,000 ft'],[MI,'1 mi']]:[[3*MI,'3 mi'],[10*MI,'10 mi'],[20*MI,'20 mi'],[30*MI,'30 mi']];
-  for(const [r,lab] of rings){const rp=r/half*s/2;if(rp>s*0.75)continue;g.beginPath();g.arc(s/2,s/2,rp,0,7);g.stroke();g.fillText(lab,s/2+3,s/2-rp+14);}
+  for(const [r,lab] of rings){const rp=r/half*s/2;if(rp>s*0.75||rp<12)continue;g.beginPath();g.arc(px0,pz0,rp,0,7);g.stroke();g.fillText(lab,px0+3,pz0-rp+14);}
   if(near){const rect=(x0,z0,x1,z1,col)=>{const [a,b]=P(x0,z0),[c2,d]=P(x1,z1);g.fillStyle=col;g.fillRect(a,b,Math.max(c2-a,1),Math.max(d-b,1));};
     const poly=(pts,col)=>{g.fillStyle=col;g.beginPath();pts.forEach(([a,b],i)=>{const [x,z]=mlXZ(a,b);const q=P(x,z);i?g.lineTo(...q):g.moveTo(...q);});g.closePath();g.fill();};
     if(F9){if(F9TWR)rect(F9TWR.x-F9TWR.w/2,F9TWR.z-F9TWR.d/2,F9TWR.x+F9TWR.w/2,F9TWR.z+F9TWR.d/2,'rgba(70,72,76,1)');rect(-4.5,-4.5,4.5,4.5,'rgba(150,152,156,0.9)');}
@@ -2186,11 +2346,17 @@ function drawMap2(){const c=$('map'),g=c.getContext('2d');if(!mapCanvas)return;
   const cp=camPosition(),[cx,cz]=P(cp.x,cp.z);
   if(useCSV()&&PATH.p.length){g.strokeStyle='#eaa23c';g.lineWidth=2;g.beginPath();PATH.p.forEach((p,i)=>{const q=P(p.x,p.z);i?g.lineTo(...q):g.moveTo(...q);});g.stroke();g.lineWidth=1;
     g.fillStyle='#eaa23c';for(const tl of [60,90,120,150,200]){const i=PATH.t.findIndex(t=>t>=tl);if(i<0)continue;const q=P(PATH.p[i].x,PATH.p[i].z);if(q[0]<0||q[0]>s||q[1]<0||q[1]>s)continue;g.beginPath();g.arc(q[0],q[1],3,0,7);g.fill();g.fillText('T+'+tl,q[0]+5,q[1]-5);}}
-  else{const az=S.azi*D2R;g.strokeStyle='#eaa23c';g.setLineDash([6,5]);g.beginPath();g.moveTo(s/2,s/2);g.lineTo(...P(Math.sin(az)*50000,-Math.cos(az)*50000));g.stroke();g.setLineDash([]);}
-  g.fillStyle='#ff5145';g.beginPath();g.arc(s/2,s/2,5,0,7);g.fill();
+  else{const az=S.azi*D2R;g.strokeStyle='#eaa23c';g.setLineDash([6,5]);g.beginPath();g.moveTo(px0,pz0);g.lineTo(...P(Math.sin(az)*50000,-Math.cos(az)*50000));g.stroke();g.setLineDash([]);}
+  g.fillStyle='#ff5145';g.beginPath();g.arc(px0,pz0,5,0,7);g.fill();
   g.fillStyle='#5ea4e8';g.beginPath();g.arc(cx,cz,6,0,7);g.fill();
   let yaw;if(S.cam.aim==='track'){const tp=targetPoint(S.T);yaw=Math.atan2(tp.x-cp.x,-(tp.z-cp.z));}else yaw=S.cam.fixAz*D2R;
-  const hf=sensorHFOV()/2;g.strokeStyle='#5ea4e8';g.beginPath();for(const a of [yaw-hf,yaw+hf]){g.moveTo(cx,cz);g.lineTo(cx+Math.sin(a)*s*0.6,cz-Math.cos(a)*s*0.6);}g.stroke();}
+  const hf=sensorHFOV()/2;g.strokeStyle='#5ea4e8';g.beginPath();for(const a of [yaw-hf,yaw+hf]){g.moveTo(cx,cz);g.lineTo(cx+Math.sin(a)*s*0.6,cz-Math.cos(a)*s*0.6);}g.stroke();
+  // scale bar and imagery credit
+  {const nice=[1,2,5];let L=1;for(let e=0;e<6;e++)for(const n of nice){const v=n*10**e;if(v/(2*half)*s<s*0.28)L=v;}const w=L/(2*half)*s;
+   g.fillStyle='rgba(0,0,0,0.55)';g.fillRect(8,s-30,w+86,22);g.fillStyle='#fff';g.fillRect(14,s-16,w,3);g.font='13px "IBM Plex Mono",monospace';g.fillText(L>=1000?(L/1000)+' km':L+' m',20+w,s-12);
+   if(sat){const cr='Imagery: USDA / USGS The National Map';g.font='11px "IBM Plex Sans Condensed",sans-serif';const tw=g.measureText(cr).width;g.fillStyle='rgba(0,0,0,0.55)';g.fillRect(s-tw-12,s-20,tw+8,16);g.fillStyle='#fff';g.fillText(cr,s-tw-8,s-8);}}
+  if(!sat&&SAT.bad>=6&&SAT.ok===0)$('mapInfo').textContent='Satellite imagery could not load here (this viewer blocks pictures from other sites). It appears in the downloadable or GitHub Pages copy. Type exact coordinates above for precise placement.';
+  else if(mapZoom==='free')$('mapInfo').textContent='Scroll to zoom, drag to pan, click to place the camera. "Map: auto" returns to the default view.';}
 
 /* ============================== main loop ============================== */
 function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-lastFrameT)/1000,0.25);lastFrameT=now;
@@ -2214,11 +2380,11 @@ function init(){
   // per-light strength (vector length): the NE light is strongest. Raw frames: NE side at 19:14 about 2x the SSE side at 18:31
   // (part of that gap may be lamp warm-up, so the split is moderate)
   [40,130,220,310].forEach((b,i)=>LU.uFlU.value[i].copy(dirFrom(b,12)).multiplyScalar(FLW[i]));
-  smokeBack=makeSmokeMesh(6000,1);smokeFront=makeSmokeMesh(6000,3);initShadows();
+  smokeBack=makeSmokeMesh(6000,1);smokeFront=makeSmokeMesh(6000,3);JF.max=1400;JF.mesh=makeJellyMesh(JF.max);initShadows();
   bind();liftDate=liftoffDate();rebuildPuffs();syncUI();
   setStatus(`${PUFFS.length} smoke puffs · ${FLOATOK?'32-bit':'16-bit'} light buffer · Max-Q ${maxQTime().toFixed(0)} s (${useCSV()?'Artemis II CSV':'simulated'})`);
   requestAnimationFrame(loop);}
-window.__SLS={skyRadJS,SH,PLUME,ROLL,placeCamAt,mlSurfaceAt,mlXZ,mapMode,azElFrom,maxQTime,CSVTR,wbGains,mul3,MRWGto709,enc709,hdStops,rawISO,lightOn,surfRad,aerJS,glowJS,profS,plumeState,get lastInfo(){return lastInfo;},camPosition,get LU(){return LU;},get BOUNCE(){return BOUNCE;},get S(){return S;},get meterBuf(){return meterBuf;},set S(v){S=v;},render,expK,luminanceItems,get stats(){return lastStats;},get meter(){return lastMeter;},changed,quickTime,vehState,get L(){return L;}};
+window.__SLS={lightState,get liftDate(){return liftDate;},set Lset(v){L=v;},JF,jellyState,jellyL,buildJelly,skyRadJS,SH,PLUME,ROLL,placeCamAt,mlSurfaceAt,mlXZ,mapMode,azElFrom,maxQTime,CSVTR,wbGains,mul3,MRWGto709,enc709,hdStops,rawISO,lightOn,surfRad,aerJS,glowJS,profS,plumeState,get lastInfo(){return lastInfo;},camPosition,get LU(){return LU;},get BOUNCE(){return BOUNCE;},get S(){return S;},get meterBuf(){return meterBuf;},set S(v){S=v;},render,expK,luminanceItems,get stats(){return lastStats;},get meter(){return lastMeter;},changed,quickTime,vehState,get L(){return L;}};
 init();
 </script>
 
