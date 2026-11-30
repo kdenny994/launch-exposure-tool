@@ -1510,7 +1510,7 @@ function buildSS(){
   const ship=new THREE.Group();ship.matrixAutoUpdate=false;scene.add(ship);
   const boost=new THREE.Group();boost.matrixAutoUpdate=false;scene.add(boost);
   const G=typeof SSMODEL!=='undefined'?decodePacked(SSMODEL):null;
-  if(G){for(const n in G){const m=new THREE.Mesh(G[n],M[n]||M.S_grey);m.frustumCulled=false;m.rotation.y=Math.PI/2+77*D2R;(n.startsWith('S_')?ship:boost).add(m);}VEH.model='Starship S24/B7 (GLB)';}
+  if(G){for(const n in G){const m=new THREE.Mesh(G[n],M[n]||M.S_grey);m.frustumCulled=false;m.rotation.y=Math.PI/2+77*D2R+Math.PI;(n.startsWith('S_')?ship:boost).add(m);}VEH.model='Starship S24/B7 (GLB)';}
   else{const L=(pts,m)=>{const g=new THREE.LatheGeometry(pts.map(q=>new THREE.Vector2(q[0],q[1])),64);g.computeVertexNormals();const me=new THREE.Mesh(g,m);me.frustumCulled=false;return me;};
     boost.add(L([[3.6,0],[4.5,2],[4.5,69.2]],M.B_steel));ship.add(L([[4.5,69.2],[4.5,100],[3.6,110],[1.5,118],[0,120]],M.S_tiles));VEH.model='Starship (simple stand-in)';}
   VEH.core=ship;VEH.boosters=[{g:boost,sx:0}];}
